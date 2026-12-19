@@ -129,7 +129,7 @@ strong {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
 }
 @media (max-width: 640px) {
-  .ab-voice { right: 16px; bottom: 96px; }
+  .ab-voice { right: 16px; bottom: 156px; }
 }
 
 /* Rounded kasa logo in the sidebar and header. */
@@ -138,4 +138,16 @@ strong {
 .openui-agent-mobile-header img[src="/nk-logo.svg"] {
   border-radius: 10px !important;
   overflow: hidden;
+}
+
+/* Show starter text in full instead of cutting it off. */
+.openui-agent-conversation-starter-item-card__text,
+.openui-agent-conversation-starter-item-short__text,
+.openui-agent-conversation-starter-item-long__text {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+  overflow: visible !important;
+  white-space: normal !important;
+  text-overflow: clip !important;
 }

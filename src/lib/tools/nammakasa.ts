@@ -67,6 +67,12 @@ const SUPABASE_KEY =
   process.env.NK_SUPABASE_KEY ||
   "sb_publishable_6Vrxyfjp1Tz7vssIVJ10-g_aUMd1rWQ";
 
+// The app's own origin, so photos load same-origin (needed to save answers as images).
+// The renderer only accepts absolute URLs. Locally, photos load straight from nammakasa.in.
+const APP_ORIGIN =
+  process.env.APP_ORIGIN ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+
 type Spot = {
   id: string;
   days: number;
@@ -109,7 +115,7 @@ async function wardPhotos(ward: string, limit: number, signal?: AbortSignal) {
             const path = photo.split("nammakasa.in/photo/")[1];
             return {
               ...d,
-              photo: path ? `/api/photo?p=${encodeURIComponent(path)}` : photo,
+              photo: path && APP_ORIGIN ? `${APP_ORIGIN}/api/photo?p=${encodeURIComponent(path)}` : photo,
               seen_by: spots[i].seen,
             };
           })

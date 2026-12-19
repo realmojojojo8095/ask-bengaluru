@@ -4,7 +4,9 @@ import { OpenUIWordmark } from "@/components/openui-wordmark";
 import { usePersistedModel } from "@/hooks/use-persisted-model";
 import { MODEL_OPTIONS } from "@/lib/models";
 import { OPENUI_LOGO, STARTERS } from "@/lib/starters";
-import { library, ThemeProvider } from "@openuidev/intelligent-ui-library";
+import { library } from "@/lib/library";
+import { NK_DARK, NK_LIGHT } from "@/lib/theme";
+import { ThemeProvider } from "@openuidev/intelligent-ui-library";
 import {
   AgentInterface,
   fetchLLM,
@@ -36,7 +38,7 @@ export default function CloudChat() {
   });
 
   return (
-    <ThemeProvider mode={mode}>
+    <ThemeProvider mode={mode} lightTheme={NK_LIGHT} darkTheme={NK_DARK}>
       <AgentInterface
         storage={storage}
         llm={llm}

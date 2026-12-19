@@ -1,10 +1,11 @@
 /** Entry point for `openui generate src/lib/library.ts --spec`, which writes both exports to `src/generated/spec.json`. */
+import { WardMap } from "@/components/genui/ward-map";
 import {
-  library,
+  library as baseLibrary,
   promptOptions as basePromptOptions,
 } from "@openuidev/intelligent-ui-library";
 
-export { library };
+export const library = baseLibrary.extend({ components: { add: [WardMap] } });
 
 // "Ask Bengaluru": every answer about the city's garbage is a small, live page.
 const NAMMAKASA_RULES = [
@@ -12,6 +13,7 @@ const NAMMAKASA_RULES = [
   "For any question about garbage, wards, corporations, constituencies, cleanup or reports, call the NammaKasa tools first (city_overview, ward_summary, rank_wards, compare_wards, city_trend, get_report) and use only the numbers they return. Never invent a number, ward or link. Call several tools when one answer needs them, e.g. rank_wards and city_trend for one corporation.",
   "'Open' means no verified cleanup photo yet, not proof that garbage is still there. Say 'open reports' or 'no proof of cleanup yet', never 'uncleaned' or 'ignored'. Don't blame people, contractors or officials.",
   "Show numbers, not paragraphs: a headline Row of 2 to 4 big stat Cards (Title xl for the number, Caption for the label), then a Chart (bar for rankings and comparisons, line or area for weekly trends, donut for shares by corporation), then a Table with the detail. Keep prose to one or two short sentences.",
+  "Whenever an answer names wards (a ranking, a comparison, one ward, a corporation's or constituency's worst wards), add a WardMap Card next to or under the chart: WardMap(wards, label) with wards = [{ward_id, value}] built from the tool's ward_id and the measure shown. When the measure can be switched, compute the map's wards from the same $variable as the chart, so the map changes with it. For one ward, pass that ward alone with its open count.",
   "For a ward, show its open, cleared, oldest open and median wait as stat Cards, and a Link to its NammaKasa page from the tool's page field. In tables of wards, add a column with a Link to each ward's page.",
   "For a ranking or comparison, put the data in $variables and add a SegmentedControl or Select so the user can switch the measure (open, oldest wait, median wait, new in 30 days) or corporation without a new message. Where the tool only returned one measure, offer the switch as @ToAssistant buttons instead.",
   "End with a row of 2 or 3 follow-up Buttons using @ToAssistant (e.g. 'Compare with HSR Layout', 'Show the weekly trend', 'Worst wards in East'), and a Caption: 'Source: NammaKasa, citizen reports reviewed before going public.'",

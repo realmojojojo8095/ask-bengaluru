@@ -43,7 +43,7 @@ export function ShareButton({ label = "Share" }: { label?: string }) {
     const foot = document.createElement("div");
     foot.style.cssText =
       "display:flex;justify-content:space-between;margin-top:24px;padding-top:14px;border-top:3px solid #DD3333;font-size:14px;opacity:.85";
-    foot.innerHTML = `<span>ask-bengaluru.vercel.app</span><span>Data: NammaKasa · Built with OpenUI</span>`;
+    foot.innerHTML = `<span>ask-blr.nammakasa.in</span><span>Data: NammaKasa · Built with OpenUI</span>`;
     frame.appendChild(foot);
     document.body.appendChild(frame);
 

@@ -2,6 +2,8 @@
 
 **Ask about garbage in any Bengaluru ward. The answer comes back as a live page, not a wall of text.**
 
+**Try it: [ask-blr.nammakasa.in](https://ask-blr.nammakasa.in)**
+
 Built with [OpenUI](https://www.openui.com) for the [Burn The Chat](https://www.burnthechat.com/) buildathon (Application track), on live data from [NammaKasa](https://nammakasa.in).
 
 ## What it does

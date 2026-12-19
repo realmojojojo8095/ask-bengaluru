@@ -1,6 +1,7 @@
 "use client";
 
 import { defineComponent } from "@openuidev/react-lang";
+import { track } from "@/lib/track";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 
@@ -162,7 +163,10 @@ function WardMapView({
                     const box = (e.currentTarget.ownerSVGElement?.parentElement as HTMLElement).getBoundingClientRect();
                     setHover({ w, v, x: e.clientX - box.left, y: e.clientY - box.top });
                   }}
-                  onClick={() => window.open(`https://nammakasa.in/ward/${w.s}`, "_blank", "noopener")}
+                  onClick={() => {
+                    track("map_ward_opened");
+                    window.open(`https://nammakasa.in/ward/${w.s}`, "_blank", "noopener");
+                  }}
                 />
               );
             })}

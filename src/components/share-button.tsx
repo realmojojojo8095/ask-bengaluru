@@ -2,6 +2,7 @@
 
 import { toPng } from "html-to-image";
 import { useState } from "react";
+import { track } from "@/lib/track";
 
 const ANSWER = ".openui-agent-thread-message-assistant__content";
 const QUESTION = ".openui-agent-thread-message-user__content";
@@ -21,6 +22,7 @@ export function ShareButton({ label = "Share" }: { label?: string }) {
     const questions = document.querySelectorAll<HTMLElement>(QUESTION);
     const question = questions[questions.length - 1]?.innerText.trim() ?? "";
     setBusy(true);
+    track("share_answer");
 
     const dark = getComputedStyle(answer).color.match(/\d+/g)?.map(Number).every((c) => c > 150);
     const frame = document.createElement("div");

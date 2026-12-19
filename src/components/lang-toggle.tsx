@@ -1,13 +1,17 @@
 "use client";
 
 import type { Lang } from "@/hooks/use-lang";
+import { track } from "@/lib/track";
 
 // EN / ಕನ್ನಡ switch for the answer language.
 export function LangToggle({ lang, onChange }: { lang: Lang; onChange: (l: Lang) => void }) {
   const btn = (l: Lang, text: string) => (
     <button
       type="button"
-      onClick={() => onChange(l)}
+      onClick={() => {
+        if (l !== lang) track(l === "kn" ? "lang_kannada" : "lang_english");
+        onChange(l);
+      }}
       aria-pressed={lang === l}
       style={{
         border: 0,

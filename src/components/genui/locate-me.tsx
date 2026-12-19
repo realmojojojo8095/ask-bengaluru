@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { defineComponent, useTriggerAction } from "@openuidev/react-lang";
 import { useState } from "react";
 import { z } from "zod";
@@ -11,6 +12,7 @@ function LocateMeView({ label }: { label?: string | null }) {
   function locate() {
     if (!navigator.geolocation) return setState("denied");
     setState("busy");
+    track("locate_me");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         // About 100 m precision is plenty to find a ward.

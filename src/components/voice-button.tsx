@@ -1,6 +1,7 @@
 "use client";
 
 import type { Lang } from "@/hooks/use-lang";
+import { track } from "@/lib/track";
 import { useThread } from "@openuidev/react-ui";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -120,11 +121,13 @@ export function VoiceButton({ lang }: { lang: Lang }) {
       const q = finalText.current.trim();
       if (q) {
         const sentence = q.charAt(0).toUpperCase() + q.slice(1);
+        track("mic_question_sent");
         void processMessage({ role: "user", content: sentence });
       }
       setTimeout(() => setHeard(""), 1200);
     };
     rec.current = r;
+    track("mic_started");
     r.start();
     setListening(true);
   }

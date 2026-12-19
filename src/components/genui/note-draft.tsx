@@ -1,6 +1,7 @@
 "use client";
 
 import { defineComponent } from "@openuidev/react-lang";
+import { track } from "@/lib/track";
 import { useState } from "react";
 import { z } from "zod";
 
@@ -46,6 +47,7 @@ function NoteDraftView({ subject, body, to }: { subject: string; body: string; t
           type="button"
           style={{ ...btn, background: "#DD3333", color: "#fff" }}
           onClick={() => {
+            track("note_copied");
             void navigator.clipboard?.writeText(`${subject}\n\n${text}`).then(() => {
               setCopied(true);
               setTimeout(() => setCopied(false), 2000);
@@ -54,7 +56,7 @@ function NoteDraftView({ subject, body, to }: { subject: string; body: string; t
         >
           {copied ? "Copied" : "Copy note"}
         </button>
-        <a href={mailto} style={{ ...btn, background: "rgba(127,127,127,.15)", color: "inherit", textDecoration: "none" }}>
+        <a href={mailto} onClick={() => track("note_email_opened")} style={{ ...btn, background: "rgba(127,127,127,.15)", color: "inherit", textDecoration: "none" }}>
           Open in email
         </a>
       </div>

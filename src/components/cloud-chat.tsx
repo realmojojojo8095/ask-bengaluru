@@ -4,6 +4,7 @@ import { LangToggle } from "@/components/lang-toggle";
 import { OpenUIWordmark } from "@/components/openui-wordmark";
 import { ShareButton } from "@/components/share-button";
 import { VoiceButton } from "@/components/voice-button";
+import { QuestionTracker } from "@/components/question-tracker";
 import { useLang } from "@/hooks/use-lang";
 import { usePersistedModel } from "@/hooks/use-persisted-model";
 import { library } from "@/lib/library";
@@ -44,7 +45,12 @@ export default function CloudChat() {
 
   const share = <ShareButton label={lang === "kn" ? "ಹಂಚಿ" : "Share"} />;
   // Rendered inside the thread header so it can send messages; it floats.
-  const voice = <VoiceButton lang={lang} />;
+  const voice = (
+    <>
+      <VoiceButton lang={lang} />
+      <QuestionTracker lang={lang} />
+    </>
+  );
   const toggle = <LangToggle lang={lang} onChange={setLang} />;
 
   return (

@@ -1,6 +1,7 @@
 import type { ModelOption } from "@openuidev/react-ui";
 
-export const DEFAULT_MODEL = "google/gemini-4-neon-free";
+// Set NEXT_PUBLIC_DEFAULT_MODEL (e.g. "anthropic/claude-haiku-5.5") once the account has credits.
+export const DEFAULT_MODEL = process.env.NEXT_PUBLIC_DEFAULT_MODEL || "google/gemini-4-neon-free";
 
 // Per-model { light, dark } logo pairs — the switcher swaps them by theme.
 const logo = {

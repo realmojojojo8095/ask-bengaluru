@@ -29,10 +29,12 @@ export async function POST(req: Request) {
     messages,
     threadId,
     model: requestedModel,
+    lang,
   } = (await req.json()) as {
     messages?: UIMessage[];
     threadId?: string;
     model?: unknown;
+    lang?: unknown;
   };
 
   if (!Array.isArray(messages) || messages.length === 0) {
@@ -60,7 +62,9 @@ export async function POST(req: Request) {
 
   const result = streamText({
     model: openai.chat(model),
-    system: generateSystemPrompt({ cloud: true, library, promptOptions }),
+    system:
+      generateSystemPrompt({ cloud: true, library, promptOptions }) +
+      (lang === "kn" ? KANNADA_RULE : ""),
     messages: modelMessages,
     tools: appTools,
     stopWhen: stepCountIs(5),
@@ -88,6 +92,9 @@ export async function POST(req: Request) {
     }),
   });
 }
+
+const KANNADA_RULE =
+  "\n\nLanguage: the user chose Kannada. Write the whole page in Kannada (ಕನ್ನಡ): titles, text, captions, badges, chart and table labels, buttons and follow-up messages. Use the tools' Kannada ward names (ward_kn) and Kannada corporation names (ಕೇಂದ್ರ, ಉತ್ತರ, ದಕ್ಷಿಣ, ಪೂರ್ವ, ಪಶ್ಚಿಮ). Keep numbers in Western digits. Tool calls stay in English.";
 
 function badRequest(message: string): Response {
   return Response.json({ error: { message } }, { status: 400 });

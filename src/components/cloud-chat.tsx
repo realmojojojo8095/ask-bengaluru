@@ -1,10 +1,13 @@
 "use client";
 
+import { LangToggle } from "@/components/lang-toggle";
 import { OpenUIWordmark } from "@/components/openui-wordmark";
+import { ShareButton } from "@/components/share-button";
+import { useLang } from "@/hooks/use-lang";
 import { usePersistedModel } from "@/hooks/use-persisted-model";
-import { MODEL_OPTIONS } from "@/lib/models";
-import { OPENUI_LOGO, STARTERS } from "@/lib/starters";
 import { library } from "@/lib/library";
+import { MODEL_OPTIONS } from "@/lib/models";
+import { OPENUI_LOGO, STARTERS, WELCOME } from "@/lib/starters";
 import { NK_DARK, NK_LIGHT } from "@/lib/theme";
 import { ThemeProvider } from "@openuidev/intelligent-ui-library";
 import {
@@ -22,13 +25,14 @@ export default function CloudChat() {
   // remembers the choice.
   const { setPreference, mode } = useThemeModePreference();
   const [selectedModel, setSelectedModel] = usePersistedModel();
+  const [lang, setLang] = useLang();
   // The route returns the AI SDK's native UIMessage stream, so the browser
   // decodes it with the SDK's own adapter and message format.
   const llm = fetchLLM({
     url: "/api/chat",
     streamAdapter: vercelAIAdapter(),
     messageFormat: vercelAIMessageFormat,
-    body: { model: selectedModel },
+    body: { model: selectedModel, lang },
   });
 
   const storage = useOpenuiCloudStorage({
@@ -37,15 +41,20 @@ export default function CloudChat() {
     features: { artifact: false },
   });
 
+  const share = <ShareButton label={lang === "kn" ? "ಹಂಚಿ" : "Share"} />;
+  const toggle = <LangToggle lang={lang} onChange={setLang} />;
+
   return (
     <ThemeProvider mode={mode} lightTheme={NK_LIGHT} darkTheme={NK_DARK}>
       <AgentInterface
+        // Remount on language change so the starters and welcome text switch.
+        key={lang}
         storage={storage}
         llm={llm}
         componentLibrary={library}
         logoUrl={OPENUI_LOGO}
         theme={{ mode }}
-        starters={STARTERS}
+        starters={STARTERS[lang]}
       >
         <AgentInterface.SidebarHeader agentName={<OpenUIWordmark mode={mode} />} />
         <AgentInterface.SidebarFooter>
@@ -53,28 +62,27 @@ export default function CloudChat() {
         </AgentInterface.SidebarFooter>
         <AgentInterface.MobileHeader
           agentName=""
-          logo={
-            <ModelSwitcher
-              models={MODEL_OPTIONS}
-              value={selectedModel}
-              onValueChange={setSelectedModel}
-            />
-          }
+          logo={toggle}
+          actions={share}
         />
         <AgentInterface.ThreadHeader
           showChatTitle={false}
           start={
-            <ModelSwitcher
-              models={MODEL_OPTIONS}
-              value={selectedModel}
-              onValueChange={setSelectedModel}
-            />
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <ModelSwitcher
+                models={MODEL_OPTIONS}
+                value={selectedModel}
+                onValueChange={setSelectedModel}
+              />
+              {toggle}
+            </div>
           }
+          end={share}
         />
         <AgentInterface.Welcome
           image={<img src="/nk-logo.svg" alt="" width={56} height={56} style={{ borderRadius: 14 }} />}
-          title="Ask Bengaluru about its garbage"
-          description="Live answers from NammaKasa: citizen reports across 369 wards, as charts and tables."
+          title={WELCOME[lang].title}
+          description={WELCOME[lang].description}
           starterVariant="card"
           glowAnimation
         />

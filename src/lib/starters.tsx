@@ -1,20 +1,31 @@
 export const OPENUI_LOGO = "/nk-logo.svg";
 
-export const STARTERS = [
-  {
-    displayText: "Which South Bengaluru wards have waited longest for cleanup?",
-    prompt: "Which South Bengaluru wards have waited longest for cleanup?",
+const q = (s: string) => ({ displayText: s, prompt: s });
+
+export const STARTERS = {
+  en: [
+    q("Which South Bengaluru wards have waited longest for cleanup?"),
+    q("How is Bellandur doing compared to HSR Layout?"),
+    q("Show me photos of Sunkenahalli's worst spots"),
+    q("Is Panathur getting better week by week?"),
+  ],
+  kn: [
+    q("ದಕ್ಷಿಣ ಬೆಂಗಳೂರಿನ ಯಾವ ವಾರ್ಡ್‌ಗಳು ಸ್ವಚ್ಛತೆಗಾಗಿ ಹೆಚ್ಚು ದಿನ ಕಾಯುತ್ತಿವೆ?"),
+    q("ಬೆಳ್ಳಂದೂರು ಮತ್ತು ಎಚ್‌ಎಸ್‌ಆರ್ ಲೇಔಟ್ ಹೋಲಿಸಿ"),
+    q("ಸುಂಕೇನಹಳ್ಳಿಯ ಕಸದ ತಾಣಗಳ ಫೋಟೋಗಳನ್ನು ತೋರಿಸಿ"),
+    q("ಪಣತ್ತೂರು ವಾರದಿಂದ ವಾರಕ್ಕೆ ಸುಧಾರಿಸುತ್ತಿದೆಯೇ?"),
+  ],
+};
+
+export const WELCOME = {
+  en: {
+    title: "Ask Bengaluru about its garbage",
+    description:
+      "Live answers from NammaKasa: citizen reports across 369 wards, as charts, maps and photos.",
   },
-  {
-    displayText: "How is Bellandur doing compared to HSR Layout?",
-    prompt: "How is Bellandur doing compared to HSR Layout?",
+  kn: {
+    title: "ಬೆಂಗಳೂರಿನ ಕಸದ ಬಗ್ಗೆ ಕೇಳಿ",
+    description:
+      "ನಮ್ಮಕಸದಿಂದ ನೇರ ಉತ್ತರಗಳು: 369 ವಾರ್ಡ್‌ಗಳ ನಾಗರಿಕ ವರದಿಗಳು, ಚಾರ್ಟ್, ನಕ್ಷೆ ಮತ್ತು ಫೋಟೋಗಳಾಗಿ.",
   },
-  {
-    displayText: "Is the city's garbage backlog growing week by week?",
-    prompt: "Is the city's garbage backlog growing week by week?",
-  },
-  {
-    displayText: "What's open in Mahadevapura constituency right now?",
-    prompt: "What's open in Mahadevapura constituency right now?",
-  },
-];
+};

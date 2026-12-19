@@ -14,6 +14,11 @@ Ask Bengaluru turns questions about that record into interactive answers:
 - **"How is Bellandur doing compared to HSR Layout?"** → side-by-side cards and a comparison chart.
 - **"Is the backlog growing week by week?"** → a weekly trend chart.
 - **"What's open in Mahadevapura?"** → a constituency overview with its worst wards.
+- **"Show me photos of Sunkenahalli's worst spots"** → citizen photos of the longest-waiting spots.
+- **"Is Panathur getting better?"** → a ward's week-by-week trend.
+- **ಕನ್ನಡ** → switch the language and every answer comes back in Kannada.
+- **Map** → every answer that names wards shades them on a map of all 369 wards, in NammaKasa red.
+- **Share** → save any answer as an image for X or LinkedIn.
 
 Every answer ends with follow-up buttons, so you can keep exploring without typing.
 
@@ -36,7 +41,7 @@ npx @openuidev/cli@latest generate-api-key   # writes THESYS_API_KEY to .env
 npm run dev
 ```
 
-Optional: `NAMMAKASA_MCP_URL` to point at another NammaKasa MCP endpoint.
+Optional: `NAMMAKASA_MCP_URL` (another NammaKasa MCP endpoint), `NK_DATA_API_KEY` (NammaKasa data API key, for ward trends), `NEXT_PUBLIC_DEFAULT_MODEL` (default model id).
 
 ## Data notes
 

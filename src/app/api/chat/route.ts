@@ -13,7 +13,7 @@ import {
 import { requiredEnv } from "@/lib/env";
 import { storeTurn } from "@/lib/history";
 import { resolveRequestedModel } from "@/lib/models";
-import { ownsThread } from "@/lib/openui";
+import { ownsThread, visitorId } from "@/lib/openui";
 import { appTools } from "@/lib/tools";
 
 // The generated spec carries the library and its prompt options; generateSystemPrompt takes them separately.
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
     return badRequest("threadId is required");
   }
 
-  if (!(await ownsThread(threadId, req.signal))) {
+  if (!(await ownsThread(threadId, await visitorId(), req.signal))) {
     return Response.json({ error: { message: "Thread not found" } }, { status: 404 });
   }
 

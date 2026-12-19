@@ -1,4 +1,4 @@
-import { openui, userId } from "@/lib/openui";
+import { openui, visitorId } from "@/lib/openui";
 import { NextResponse } from "next/server";
 
 /**
@@ -8,6 +8,7 @@ import { NextResponse } from "next/server";
  * here — never from the request body.
  */
 export async function POST() {
+  const userId = await visitorId();
   try {
     const { token, expires_at } = await openui.createFrontendToken({ userId });
     return NextResponse.json({ token, expires_at });

@@ -3,6 +3,43 @@
 import type { Lang } from "@/hooks/use-lang";
 import { useThread } from "@openuidev/react-ui";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+const BAR = ".openui-agent-thread-composer__action-bar, .openui-agent-desktop-welcome-composer__action-bar";
+
+// Finds the composer's action bar (next to the send button) and keeps a slot in it.
+// The mic is mounted from both headers; only one instance may claim the slot.
+let nextId = 0;
+function useComposerSlot(): HTMLElement | null {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const id = String(++nextId);
+    const place = () => {
+      // Both composers can be in the page; use the one that is showing.
+      const bar = [...document.querySelectorAll<HTMLElement>(BAR)].find((b) => b.getClientRects().length > 0);
+      if (!bar) return setSlot(null);
+      let host = bar.querySelector<HTMLElement>(":scope > .ab-voice-slot");
+      if (!host) {
+        host = document.createElement("span");
+        host.className = "ab-voice-slot";
+        bar.insertBefore(host, bar.firstChild);
+      }
+      if (!host.dataset.owner) host.dataset.owner = id;
+      const mine = host.dataset.owner === id ? host : null;
+      setSlot((prev) => (prev === mine ? prev : mine));
+    };
+    place();
+    const mo = new MutationObserver(place);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      document.querySelectorAll<HTMLElement>(".ab-voice-slot").forEach((h) => {
+        if (h.dataset.owner === id) delete h.dataset.owner;
+      });
+    };
+  }, []);
+  return slot;
+}
 
 // The browser's built-in speech recognition (Chrome, Edge, Safari). Free, no key.
 type Recognition = {
@@ -42,6 +79,7 @@ export function VoiceButton({ lang }: { lang: Lang }) {
   const [error, setError] = useState("");
   const rec = useRef<Recognition | null>(null);
   const finalText = useRef("");
+  const slot = useComposerSlot();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -49,7 +87,7 @@ export function VoiceButton({ lang }: { lang: Lang }) {
     return () => rec.current?.abort();
   }, []);
 
-  if (!supported) return null;
+  if (!supported || !slot) return null;
   const t = TEXT[lang];
 
   function start() {
@@ -98,7 +136,7 @@ export function VoiceButton({ lang }: { lang: Lang }) {
 
   const bubble = error || (listening ? heard || t.hint : heard);
 
-  return (
+  return createPortal(
     <div className="ab-voice">
       {bubble && <div className="ab-voice__bubble">{bubble}</div>}
       <button
@@ -110,17 +148,18 @@ export function VoiceButton({ lang }: { lang: Lang }) {
         title={listening ? t.stop : t.listen}
       >
         {listening ? (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
             <rect x="6" y="6" width="12" height="12" rx="2" />
           </svg>
         ) : (
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <rect x="9" y="2" width="6" height="12" rx="3" />
             <path d="M5 10a7 7 0 0 0 14 0" />
             <path d="M12 17v5" />
           </svg>
         )}
       </button>
-    </div>
+    </div>,
+    slot,
   );
 }

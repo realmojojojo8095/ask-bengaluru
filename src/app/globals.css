@@ -86,3 +86,56 @@ strong {
 [data-openui-devtools-root] {
   font-variation-settings: normal;
 }
+
+/* Voice input: floating mic, NK red. */
+.ab-voice {
+  position: fixed;
+  right: 24px;
+  bottom: 120px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ab-voice__btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  border: 0;
+  background: #dd3333;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(221, 51, 51, 0.35);
+  transition: background 0.15s, transform 0.15s;
+}
+.ab-voice__btn:hover { background: #b91c1c; }
+.ab-voice__btn:disabled { opacity: 0.5; cursor: default; }
+.ab-voice__btn.is-listening { animation: ab-voice-pulse 1.2s ease-in-out infinite; }
+@keyframes ab-voice-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(221, 51, 51, 0.5); }
+  50% { box-shadow: 0 0 0 14px rgba(221, 51, 51, 0); }
+}
+.ab-voice__bubble {
+  order: -1;
+  max-width: min(420px, 70vw);
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #111827;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.35;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+@media (max-width: 640px) {
+  .ab-voice { right: 16px; bottom: 96px; }
+}
+
+/* Rounded kasa logo in the sidebar and header. */
+.openui-agent-sidebar-header__logo,
+.openui-agent-sidebar-header__agent-name img,
+.openui-agent-mobile-header img[src="/nk-logo.svg"] {
+  border-radius: 10px !important;
+  overflow: hidden;
+}

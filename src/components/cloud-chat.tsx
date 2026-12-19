@@ -3,6 +3,7 @@
 import { LangToggle } from "@/components/lang-toggle";
 import { OpenUIWordmark } from "@/components/openui-wordmark";
 import { ShareButton } from "@/components/share-button";
+import { VoiceButton } from "@/components/voice-button";
 import { useLang } from "@/hooks/use-lang";
 import { usePersistedModel } from "@/hooks/use-persisted-model";
 import { library } from "@/lib/library";
@@ -42,6 +43,8 @@ export default function CloudChat() {
   });
 
   const share = <ShareButton label={lang === "kn" ? "ಹಂಚಿ" : "Share"} />;
+  // Rendered inside the thread header so it can send messages; it floats.
+  const voice = <VoiceButton lang={lang} />;
   const toggle = <LangToggle lang={lang} onChange={setLang} />;
 
   return (
@@ -63,7 +66,7 @@ export default function CloudChat() {
         <AgentInterface.MobileHeader
           agentName=""
           logo={toggle}
-          actions={share}
+          actions={<>{share}{voice}</>}
         />
         <AgentInterface.ThreadHeader
           showChatTitle={false}
@@ -77,7 +80,7 @@ export default function CloudChat() {
               {toggle}
             </div>
           }
-          end={share}
+          end={<>{share}{voice}</>}
         />
         <AgentInterface.Welcome
           image={<img src="/nk-logo.svg" alt="" width={56} height={56} style={{ borderRadius: 14 }} />}

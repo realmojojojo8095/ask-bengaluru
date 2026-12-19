@@ -1,6 +1,6 @@
 import type { ModelOption } from "@openuidev/react-ui";
 
-export const DEFAULT_MODEL = "google/gemini-4-hydrogen-free";
+export const DEFAULT_MODEL = "google/gemini-4-neon-free";
 
 // Per-model { light, dark } logo pairs — the switcher swaps them by theme.
 const logo = {
@@ -22,15 +22,15 @@ const logo = {
 // `group` drives the dropdown sections, in this order.
 export const MODEL_OPTIONS: ModelOption[] = [
   {
-    id: "google/gemini-4-hydrogen-free",
-    name: "Gemini 4 Hydrogen",
+    id: "google/gemini-4-neon-free",
+    name: "Gemini 4 Neon",
     group: "Included",
     badge: "Free",
     logo: logo.google,
   },
   {
-    id: "google/gemini-4-neon-free",
-    name: "Gemini 4 Neon",
+    id: "google/gemini-4-hydrogen-free",
+    name: "Gemini 4 Hydrogen",
     group: "Included",
     badge: "Free",
     logo: logo.google,

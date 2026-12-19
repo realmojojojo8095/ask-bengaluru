@@ -5,13 +5,15 @@ const q = (s: string) => ({ displayText: s, prompt: s });
 export const STARTERS = {
   en: [
     q("Which South Bengaluru wards have waited longest for cleanup?"),
-    q("How is Bellandur doing compared to HSR Layout?"),
+    q("How is my ward doing?"),
+    q("Show me before and after cleanups"),
     q("Show me photos of Sunkenahalli's worst spots"),
     q("Is Panathur getting better week by week?"),
   ],
   kn: [
     q("ದಕ್ಷಿಣ ಬೆಂಗಳೂರಿನ ಯಾವ ವಾರ್ಡ್‌ಗಳು ಸ್ವಚ್ಛತೆಗಾಗಿ ಹೆಚ್ಚು ದಿನ ಕಾಯುತ್ತಿವೆ?"),
-    q("ಬೆಳ್ಳಂದೂರು ಮತ್ತು ಎಚ್‌ಎಸ್‌ಆರ್ ಲೇಔಟ್ ಹೋಲಿಸಿ"),
+    q("ನನ್ನ ವಾರ್ಡ್ ಹೇಗಿದೆ?"),
+    q("ಸ್ವಚ್ಛಗೊಳಿಸುವ ಮೊದಲು ಮತ್ತು ನಂತರದ ಫೋಟೋಗಳನ್ನು ತೋರಿಸಿ"),
     q("ಸುಂಕೇನಹಳ್ಳಿಯ ಕಸದ ತಾಣಗಳ ಫೋಟೋಗಳನ್ನು ತೋರಿಸಿ"),
     q("ಪಣತ್ತೂರು ವಾರದಿಂದ ವಾರಕ್ಕೆ ಸುಧಾರಿಸುತ್ತಿದೆಯೇ?"),
   ],

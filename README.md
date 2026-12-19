@@ -21,6 +21,11 @@ Ask Bengaluru turns questions about that record into interactive answers:
 - **ಕನ್ನಡ** → switch the language and every answer comes back in Kannada.
 - **Map** → every answer that names wards shades them on a map of all 369 wards, in NammaKasa red.
 - **Share** → save any answer as an image for X or LinkedIn.
+- **"How is my ward doing?"** → one tap shares your location and finds your ward.
+- **Report pins** → zoom into a ward and every report shows as a pin (red open, green cleared).
+- **Before / after** → verified cleanups with the citizen photo next to the cleanup photo.
+- **Most improved** → wards with the most verified cleanups lately.
+- **Take action** → a polite, factual note to the ward office, with report links, that you edit and send yourself.
 
 Every answer ends with follow-up buttons, so you can keep exploring without typing.
 

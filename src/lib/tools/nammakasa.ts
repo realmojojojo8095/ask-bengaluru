@@ -71,7 +71,9 @@ const SUPABASE_KEY =
 // The renderer only accepts absolute URLs. Locally, photos load straight from nammakasa.in.
 const APP_ORIGIN =
   process.env.APP_ORIGIN ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "");
 
 type Spot = {
   id: string;
@@ -115,7 +117,10 @@ async function wardPhotos(ward: string, limit: number, signal?: AbortSignal) {
             const path = photo.split("nammakasa.in/photo/")[1];
             return {
               ...d,
-              photo: path && APP_ORIGIN ? `${APP_ORIGIN}/api/photo?p=${encodeURIComponent(path)}` : photo,
+              photo:
+                path && APP_ORIGIN
+                  ? `${APP_ORIGIN}/api/photo?p=${encodeURIComponent(path)}`
+                  : photo,
               seen_by: spots[i].seen,
             };
           })
@@ -211,6 +216,174 @@ async function wardTrend(ward: string, weeks: number, signal?: AbortSignal) {
   }
 }
 
+type DataRow = {
+  report_id: string;
+  latitude: number;
+  longitude: number;
+  ward_number: number;
+  ward_name: string;
+  corporation: string;
+  status: string;
+  report_date: string;
+  cleared_date: string;
+};
+
+/** Rows from the NammaKasa data API (server-side key). */
+export async function dataRows(
+  query: string,
+  signal?: AbortSignal,
+): Promise<DataRow[]> {
+  const key = process.env.NK_DATA_API_KEY;
+  if (!key)
+    throw new Error("The NammaKasa data API is not set up on this server.");
+  const res = await fetch(`${DATA_API}/reports?format=json&${query}`, {
+    headers: { "x-api-key": key },
+    signal,
+    next: { revalidate: 600 },
+  } as RequestInit);
+  if (!res.ok) throw new Error(`NammaKasa data API answered ${res.status}`);
+  return ((await res.json()) as { data: DataRow[] }).data;
+}
+
+function proxied(url: unknown): string | null {
+  if (typeof url !== "string" || !url) return null;
+  const path = url.split("nammakasa.in/photo/")[1];
+  return path && APP_ORIGIN
+    ? `${APP_ORIGIN}/api/photo?p=${encodeURIComponent(path)}`
+    : url;
+}
+
+/** The ward at a point, from NammaKasa's public ward lookup. */
+async function wardAt(lat: number, lng: number, signal?: AbortSignal) {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/rpc/find_ward_369_by_location`,
+      {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, "content-type": "application/json" },
+        body: JSON.stringify({ p_lat: lat, p_lng: lng }),
+        signal,
+      },
+    );
+    const rows = (await res.json()) as {
+      ward_name?: string;
+      ward_number_369?: number;
+    }[];
+    const w = Array.isArray(rows) ? rows[0] : undefined;
+    if (!w?.ward_number_369) {
+      return { error: "That location is outside Bengaluru's 369 GBA wards." };
+    }
+    // Hand back the full ward summary, so one call answers "how is my ward doing".
+    return callMcp("ward_summary", { ward: String(w.ward_number_369) }, signal);
+  } catch (err) {
+    return {
+      error: `Ward lookup failed: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+}
+
+/** Recent verified cleanups, with before and after photos. */
+async function cleanups(
+  ward: string | undefined,
+  limit: number,
+  signal?: AbortSignal,
+) {
+  try {
+    let q = "status=resolved";
+    let wardName: string | undefined;
+    if (ward) {
+      const summary = await callMcp("ward_summary", { ward }, signal);
+      const info = (summary as { data?: { ward_id?: number; ward?: string } })
+        .data;
+      if (!info?.ward_id) return summary;
+      q += `&ward=${info.ward_id}`;
+      wardName = info.ward;
+    }
+    const rows = (await dataRows(q, signal))
+      .filter((r) => r.cleared_date)
+      .sort((a, b) => b.cleared_date.localeCompare(a.cleared_date));
+    const picked = [];
+    for (const r of rows) {
+      if (picked.length >= limit) break;
+      const rep = (await callMcp(
+        "get_report",
+        { report: r.report_id },
+        signal,
+      )) as {
+        data?: Record<string, unknown>;
+      };
+      const d = rep.data;
+      if (!d?.photo || !d?.cleanup_photo) continue;
+      picked.push({
+        ward: r.ward_name,
+        corporation: r.corporation,
+        address: d.address,
+        size: d.size,
+        reported_on: d.reported_on,
+        cleared_on: d.cleared_on,
+        days_to_clear: d.days_to_clear,
+        before_photo: proxied(d.photo),
+        after_photo: proxied(d.cleanup_photo),
+        link: d.link,
+      });
+    }
+    return {
+      data: {
+        ward: wardName ?? "Bengaluru",
+        cleared_total: rows.length,
+        cleanups: picked,
+      },
+      summary: `Verified cleanups (a cleanup photo was added and checked)${wardName ? ` in ${wardName}` : ""}, newest first. Source: NammaKasa (nammakasa.in).`,
+    };
+  } catch (err) {
+    return {
+      error: `Cleanup lookup failed: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+}
+
+/** Wards with the most verified cleanups in the last N days. */
+async function mostImproved(
+  days: number,
+  limit: number,
+  corp: string | undefined,
+  signal?: AbortSignal,
+) {
+  try {
+    const since = new Date(Date.now() - days * 86400000)
+      .toISOString()
+      .slice(0, 10);
+    const rows = (await dataRows("status=resolved", signal)).filter(
+      (r) => r.cleared_date >= since && (!corp || r.corporation === corp),
+    );
+    const by = new Map<
+      number,
+      { ward_id: number; ward: string; corporation: string; cleared: number }
+    >();
+    for (const r of rows) {
+      const e = by.get(r.ward_number) ?? {
+        ward_id: r.ward_number,
+        ward: r.ward_name,
+        corporation: r.corporation,
+        cleared: 0,
+      };
+      e.cleared++;
+      by.set(r.ward_number, e);
+    }
+    const wards = [...by.values()]
+      .sort((a, b) => b.cleared - a.cleared)
+      .slice(0, limit);
+    return {
+      data: { since, days, total_cleared: rows.length, wards },
+      summary: `Wards with the most verified cleanups since ${since}: ${rows.length} cleanups in all. Source: NammaKasa (nammakasa.in).`,
+    };
+  } catch (err) {
+    return {
+      error: `Lookup failed: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+}
+
 const corporation = z
   .enum(["Central", "North", "South", "East", "West"])
   .optional()
@@ -298,5 +471,32 @@ export const nammakasaTools = {
     }),
     execute: ({ ward, weeks }, { abortSignal }) =>
       wardTrend(ward, weeks, abortSignal),
+  }),
+  ward_at_location: tool({
+    description:
+      "Find the ward at a latitude/longitude and return its summary. Use when the user shares their location or asks about 'my ward' with coordinates.",
+    inputSchema: z.object({ lat: z.number(), lng: z.number() }),
+    execute: ({ lat, lng }, { abortSignal }) => wardAt(lat, lng, abortSignal),
+  }),
+  cleanups: tool({
+    description:
+      "Recent verified cleanups with BEFORE and AFTER photos (citizen report photo and verified cleanup photo), newest first. Optional ward. Use for before/after, success stories, 'what got cleaned', or a ward's cleared spots.",
+    inputSchema: z.object({
+      ward: z.string().optional(),
+      limit: z.number().int().min(1).max(4).default(3),
+    }),
+    execute: ({ ward, limit }, { abortSignal }) =>
+      cleanups(ward, limit, abortSignal),
+  }),
+  most_improved_wards: tool({
+    description:
+      "Leaderboard of wards with the most verified cleanups in the last N days (default 90). Optional corporation. Use for 'most improved', 'best wards', 'who is cleaning up'.",
+    inputSchema: z.object({
+      days: z.number().int().min(7).max(365).default(90),
+      limit: z.number().int().min(3).max(20).default(10),
+      corporation,
+    }),
+    execute: ({ days, limit, corporation }, { abortSignal }) =>
+      mostImproved(days, limit, corporation, abortSignal),
   }),
 } as const;

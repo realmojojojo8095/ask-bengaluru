@@ -7,6 +7,8 @@ import { z } from "zod";
 // NammaKasa colours: light blush to brand red to deep red.
 const NK_SCALE = ["#FDE7E7", "#F6A5A5", "#DD3333", "#B91C1C", "#7F1D1D"];
 
+type Pin = { lat: number; lng: number; open: boolean; days: number };
+
 type Ward = { id: number; n: string; c: string; s: string; ll: [number, number]; r: number[][][] };
 
 let wardsPromise: Promise<Ward[]> | null = null;
@@ -43,6 +45,7 @@ function WardMapView({
 }) {
   const [all, setAll] = useState<Ward[] | null>(null);
   const [hover, setHover] = useState<{ w: Ward; v?: number; x: number; y: number } | null>(null);
+  const [pins, setPins] = useState<Pin[]>([]);
 
   useEffect(() => {
     let live = true;
@@ -96,6 +99,21 @@ function WardMapView({
     return { paths, vb: [x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2] };
   }, [all, values]);
 
+  // Zoomed in on a few wards: show each report as a pin (red open, green cleared).
+  const pinWards = values.size > 0 && values.size <= 6 ? [...values.keys()].sort().join(",") : "";
+  useEffect(() => {
+    if (!pinWards) return;
+    let live = true;
+    fetch(`/api/pins?wards=${pinWards}`)
+      .then((r) => r.json())
+      .then((d: { pins?: Pin[] }) => live && setPins(d.pins ?? []))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [pinWards]);
+  const shownPins = pinWards ? pins : [];
+
   const nums = [...values.values()];
   const min = nums.length ? Math.min(...nums) : 0;
   const max = nums.length ? Math.max(...nums) : 1;
@@ -134,7 +152,7 @@ function WardMapView({
                 <path
                   key={w.id}
                   d={d}
-                  fill={has ? scaleColor(t(v)) : "var(--openui-intelligent-canvas, #FFFFFF)"}
+                  fill={has ? scaleColor(shownPins.length ? 0.12 : t(v)) : "var(--openui-intelligent-canvas, #FFFFFF)"}
                   fillOpacity={has ? 1 : 0.55}
                   stroke={isHover ? "#111827" : "var(--openui-intelligent-border-strong, #D1D5DB)"}
                   strokeWidth={isHover ? 1.6 : 0.5}
@@ -145,6 +163,23 @@ function WardMapView({
                     setHover({ w, v, x: e.clientX - box.left, y: e.clientY - box.top });
                   }}
                   onClick={() => window.open(`https://nammakasa.in/ward/${w.s}`, "_blank", "noopener")}
+                />
+              );
+            })}
+            {shownPins.map((p, i) => {
+              const [x, y] = project([p.lng, p.lat]);
+              const r = geo.vb[2] / 140;
+              return (
+                <circle
+                  key={i}
+                  cx={x}
+                  cy={y}
+                  r={r}
+                  fill={p.open ? "#DD3333" : "#16A34A"}
+                  stroke="#fff"
+                  strokeWidth={r * 0.35}
+                  opacity={0.9}
+                  pointerEvents="none"
                 />
               );
             })}
@@ -185,7 +220,9 @@ function WardMapView({
             pointerEvents: "none",
           }}
         >
-          Tap a ward to open it on NammaKasa
+          {shownPins.length > 0
+            ? `${shownPins.filter((p) => p.open).length} open (red) · ${shownPins.filter((p) => !p.open).length} cleared (green) · tap a ward to open it`
+            : "Tap a ward to open it on NammaKasa"}
         </div>
       </div>
       {nums.length > 0 && (
@@ -210,7 +247,7 @@ function WardMapView({
 export const WardMap = defineComponent({
   name: "WardMap",
   description:
-    "Map of Bengaluru's 369 wards, shaded in NammaKasa red by value (darker = more). wards: [{ward_id, value}] where ward_id is the ward_id (1-369) the NammaKasa tools return, never a ward number inside a corporation. label names the measure, e.g. \"open reports\" or \"days oldest open\". Wards without a value show as outlines; the map zooms to the given wards when they are few. Hover shows the name, tap opens the ward page.",
+    "Map of Bengaluru's 369 wards, shaded in NammaKasa red by value (darker = more). wards: [{ward_id, value}] where ward_id is the ward_id (1-369) the NammaKasa tools return, never a ward number inside a corporation. label names the measure, e.g. \"open reports\" or \"days oldest open\". Wards without a value show as outlines; the map zooms to the given wards when they are few. Hover shows the name, tap opens the ward page. With 1 to 6 wards it also pins every report (red open, green cleared) automatically.",
   props: z.object({
     wards: z.array(z.object({ ward_id: z.number(), value: z.number() })),
     label: z.string().optional(),

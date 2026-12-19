@@ -144,3 +144,17 @@ strong {
   white-space: normal !important;
   text-overflow: clip !important;
 }
+
+/* Hand-drawn kasa animation in place of the default thinking loaders. */
+.openui-agent-mascot-loader {
+  width: 44px !important;
+  height: 44px !important;
+  background: url(/kasa-thinking.svg) center / contain no-repeat;
+}
+.openui-agent-mascot-loader > * { display: none; }
+.openui-behind-the-scenes__glyph {
+  width: 28px !important;
+  height: 28px !important;
+  background: url(/kasa-thinking.svg) center / contain no-repeat;
+}
+.openui-behind-the-scenes__glyph > * { visibility: hidden; }
